@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Twitter Clone Generator</title>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --border-color: #e1e8ed;
+            --secondary-text: #657786;
+            --accent-color: #1da1f2;
+            --card-bg: #f5f8fa;
+        }
+
+        .dark-theme {
+            --bg-color: #15202b;
+            --text-color: #ffffff;
+            --border-color: #38444d;
+            --secondary-text: #8899a6;
+            --accent-color: #1da1f2;
+            --card-bg: #192734;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--accent-color);
+        }
+
+        .generator-form {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .theme-toggle {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .theme-btn {
+            padding: 8px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            cursor: pointer;
+        }
+
+        .theme-btn.active {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .preview {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+        .twitter-card {
+            max-width: 600px;
+            margin: 0 auto;
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            overflow: hidden;
+            background-color: var(--bg-color);
+        }
+
+        .twitter-header {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .profile-pic-container {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-right: 15px;
+            border: 2px solid var(--accent-color);
+        }
+
+        .profile-pic {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-info {
+            flex-grow: 1;
+        }
+
+        .display-name {
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .username {
+            color: var(--secondary-text);
+        }
+
+        .tweet-content {
+            padding: 15px;
+            line-height: 1.5;
+        }
+
+        .tweet-stats {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid var(--border-color);
+            color: var(--secondary-text);
+            font-size: 14px;
+        }
+
+        .stat {
+            margin-right: 20px;
+        }
+
+        .stat-number {
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #0d8bd9;
+        }
+
+        .btn.download {
+            background-color: #17bf63;
+        }
+
+        .btn.download:hover {
+            background-color: #119e4f;
+        }
+
+        .file-input-container {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 10px;
+            background-color: var(--accent-color);
+            color: white;
+            text-align: center;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .preview-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .download-message {
+            text-align: center;
+            margin-top: 10px;
+            color: var(--secondary-text);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Twitter Clone Generator</h1>
+        
+        <div class="generator-form">
+            <div class="form-group">
+                <label for="displayName">Nama Tampilan:</label>
+                <input type="text" id="displayName" placeholder="Nama" value="Nama">
+            </div>
+            
+            <div class="form-group">
+                <label for="username">Username:</label>
+                <input type="text" id="username" placeholder="@Namalu" value="@Namalu">
+            </div>
+            
+            <div class="form-group">
+                <label for="tweetText">Isi Tweet:</label>
+                <textarea id="tweetText" placeholder="Tulis tweet Anda di sini...">Teksnya...
+Yudzz</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="likes">Jumlah Likes:</label>
+                <input type="number" id="likes" placeholder="245" value="245">
+            </div>
+            
+            <div class="form-group">
+                <label for="retweets">Jumlah Retweets:</label>
+                <input type="number" id="retweets" placeholder="18400" value="18400">
+            </div>
+            
+            <div class="form-group">
+                <label for="replies">Jumlah Replies:</label>
+                <input type="number" id="replies" placeholder="86800" value="86800">
+            </div>
+            
+            <div class="form-group">
+                <label>Upload Foto Profil:</label>
+                <div class="file-input-container">
+                    <input type="file" id="profilePic" class="file-input" accept="image/*">
+                    <label for="profilePic" class="file-input-label">Pilih Foto</label>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Tema:</label>
+                <div class="theme-toggle">
+                    <button class="theme-btn active" data-theme="light">Tema Terang</button>
+                    <button class="theme-btn" data-theme="dark">Tema Gelap</button>
+                </div>
+            </div>
+            
+            <button class="btn" id="generateBtn">Generate Preview</button>
+        </div>
+        
+        <div class="preview">
+            <h2>Preview</h2>
+            <div class="twitter-card" id="twitterCard">
+                <div class="twitter-header">
+                    <div class="profile-pic-container">
+                        <img src="https://via.placeholder.com/50" alt="Profile Picture" class="profile-pic" id="previewProfilePic">
+                    </div>
+                    <div class="profile-info">
+                        <div class="display-name" id="previewDisplayName">Nama</div>
+                        <div class="username" id="previewUsername">@Namalu</div>
+                    </div>
+                </div>
+                <div class="tweet-content" id="previewTweetText">
+                    Teksnya...
+                    <br><em>_Yudzz</em>
+                </div>
+                <div class="tweet-stats">
+                    <div class="stat">
+                        <span class="stat-number" id="previewLikes">245</span> Likes
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number" id="previewRetweets">18.4K</span> Retweets
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number" id="previewReplies">86.8K</span> Replies
+                    </div>
+                </div>
+            </div>
+            
+            <div class="preview-controls">
+                <button class="btn download" id="downloadBtn">Download sebagai Gambar</button>
+            </div>
+            <div class="download-message" id="downloadMessage"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeButtons = document.querySelectorAll('.theme-btn');
+            const generateBtn = document.getElementById('generateBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const profilePicInput = document.getElementById('profilePic');
+            const previewProfilePic = document.getElementById('previewProfilePic');
+            const downloadMessage = document.getElementById('downloadMessage');
+            
+  
+            function formatNumber(num) {
+                if (num >= 1000000) {
+                    return (num / 1000000).toFixed(1) + 'M';
+                } else if (num >= 1000) {
+                    return (num / 1000).toFixed(1) + 'K';
+                }
+                return num;
+            }
+            
+            
+            themeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    themeButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    if (this.dataset.theme === 'dark') {
+                        document.body.classList.add('dark-theme');
+                    } else {
+                        document.body.classList.remove('dark-theme');
+                    }
+                });
+            });
+            
+          
+            generateBtn.addEventListener('click', function() {
+                const displayName = document.getElementById('displayName').value;
+                const username = document.getElementById('username').value;
+                const tweetText = document.getElementById('tweetText').value;
+                const likes = parseInt(document.getElementById('likes').value);
+                const retweets = parseInt(document.getElementById('retweets').value);
+                const replies = parseInt(document.getElementById('replies').value);
+                
+                document.getElementById('previewDisplayName').textContent = displayName;
+                document.getElementById('previewUsername').textContent = username;
+                document.getElementById('previewTweetText').innerHTML = tweetText.replace(/\n/g, '<br>');
+                document.getElementById('previewLikes').textContent = formatNumber(likes);
+                document.getElementById('previewRetweets').textContent = formatNumber(retweets);
+                document.getElementById('previewReplies').textContent = formatNumber(replies);
+                
+                downloadMessage.textContent = "";
+            });
+            
+            
+            profilePicInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        previewProfilePic.src = event.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+          
+            downloadBtn.addEventListener('click', function() {
+                downloadMessage.textContent = "Mengunduh...";
+                
+                
+                html2canvas(document.getElementById('twitterCard'), {
+                    backgroundColor: getComputedStyle(document.getElementById('twitterCard')).backgroundColor,
+                    scale: 2 
+                }).then(function(canvas) {
+                    
+                    const imageData = canvas.toDataURL('image/png');
+                    
+                    
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = imageData;
+                    downloadLink.download = 'tweet-preview.png';
+                    
+                    
+                    document.body.appendChild(downloadLink);
+                    downloadLink.click();
+                    document.body.removeChild(downloadLink);
+                    
+                    downloadMessage.textContent = "Download berhasil!";
+                }).catch(function(error) {
+                    console.error('Error mengambil screenshot:', error);
+                    downloadMessage.textContent = "Terjadi kesalahan saat mengunduh.";
+                });
+            });
+            
+          
+            generateBtn.click();
+        });
+    </script>
+</body>
+</html>
